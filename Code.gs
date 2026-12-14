@@ -55,8 +55,14 @@ function setup() {
 /* ---------- 網頁進入點 ---------- */
 function doGet(e) {
   const action = e && e.parameter && e.parameter.action;
-  if (action === 'latest') return json_(getLatest());
-  if (action === 'history') return json_(getHistory(e.parameter.field));
+  try {
+    if (action === 'latest') return json_(getLatest());
+    if (action === 'history') return json_(getHistory(e.parameter.field));
+    if (action === 'ping') return json_({ ok: true });
+  } catch (err) {
+    // 出錯也回傳 JSON，避免瀏覽器只看到 CORS 錯誤
+    return json_({ ok: false, error: String(err) });
+  }
   // 沒有 action：提供網頁本身（方式 A）
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('劇繪 AI 實驗室｜五科共備鷹架')

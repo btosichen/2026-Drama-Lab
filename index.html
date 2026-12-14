@@ -399,7 +399,7 @@ const LS="dramalab.v3";
 let state = JSON.parse(localStorage.getItem(LS)||"{}");
 state.values = state.values||{};   // id -> {content,status,note,by,subject,at,dirty}
 state.me = state.me||{name:"",subject:"host"};
-state.url = state.url||GAS_URL;
+state.url = GAS_URL||state.url;
 function persist(){localStorage.setItem(LS,JSON.stringify(state));}
 function val(id){return state.values[id]||null;}
 function contentOf(id){const v=val(id);return v&&v.content!=null?v.content:FIELD[id].example;}
