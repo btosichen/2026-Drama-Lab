@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>劇繪 AI 實驗室｜五科共備鷹架</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky1:#7cc8ff; --sky2:#b9e6ff; --sky3:#fff3e6;
+  --ink:#24324a; --ink2:#5a6b85; --line:#dbe7f5;
+  --card:rgba(255,255,255,.82);
+  --coral:#ff7b89; --peach:#ffb38a; --lemon:#ffd75e; --mint:#46d3b0; --azure:#3aa8ff; --lav:#9b8cff;
+  --host:#ff8fb1;
+  --r:20px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Noto Sans TC",system-ui,sans-serif; color:var(--ink);
+  background:linear-gradient(180deg,#5db6ff 0%,#9fd8ff 32%,#d9f1ff 58%,#fff4ea 82%,#ffe9f0 100%) fixed;
+  min-height:100vh; overflow-x:hidden;
+}
+/* ---------- sky ---------- */
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sun{position:absolute;top:-140px;right:-80px;width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,245,1) 0%,rgba(255,246,214,.85) 18%,rgba(255,226,180,.35) 42%,rgba(255,255,255,0) 70%)}
+.rays{position:absolute;top:-30%;right:-20%;width:140%;height:140%;
+  background:repeating-conic-gradient(from 200deg at 85% 8%,rgba(255,255,255,.16) 0deg 3deg,rgba(255,255,255,0) 3deg 11deg);
+  mask-image:radial-gradient(circle at 85% 8%,#000 0%,transparent 60%);-webkit-mask-image:radial-gradient(circle at 85% 8%,#000 0%,transparent 60%);
+  animation:spin 120s linear infinite}
+@keyframes spin{to{transform:rotate(8deg)}}
+.cloud{position:absolute;border-radius:50%;filter:blur(18px);opacity:.9;
+  background:radial-gradient(ellipse at 50% 40%,#fff 0%,rgba(255,255,255,.92) 40%,rgba(255,255,255,0) 72%);
+  animation:drift linear infinite}
+.cloud.c1{width:620px;height:200px;top:90px;left:-700px;animation-duration:95s}
+.cloud.c2{width:440px;height:150px;top:260px;left:-500px;animation-duration:70s;animation-delay:-30s;opacity:.75}
+.cloud.c3{width:820px;height:260px;top:520px;left:-900px;animation-duration:130s;animation-delay:-60s;opacity:.6}
+.cloud.c4{width:360px;height:120px;top:40px;left:-400px;animation-duration:80s;animation-delay:-50s;opacity:.8}
+@keyframes drift{to{transform:translateX(calc(100vw + 1000px))}}
+.sparkle{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px rgba(255,255,255,.9);animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+
+/* ---------- layout ---------- */
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+header.hero{padding:36px 8px 18px;color:#fff;text-shadow:0 2px 18px rgba(40,90,160,.35)}
+.hero .tag{display:inline-block;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(6px);
+  padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;letter-spacing:.08em}
+.hero h1{font-size:clamp(28px,4.4vw,48px);font-weight:900;margin:14px 0 8px;line-height:1.2}
+.hero p{font-size:17px;max-width:760px;margin:0;opacity:.96;line-height:1.7}
+
+.bar{position:sticky;top:10px;z-index:20;margin:18px 0 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  background:rgba(255,255,255,.78);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:10px 12px;
+  box-shadow:0 10px 30px rgba(58,120,200,.18)}
+.bar label{font-size:13px;color:var(--ink2);font-weight:700}
+.bar input,.bar select{font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:none;cursor:pointer;font:inherit;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;background:#eef5ff;color:var(--ink2);transition:.2s}
+.chip.on{color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.12);transform:translateY(-1px)}
+.spacer{flex:1}
+.btn{border:none;cursor:pointer;font:inherit;font-weight:700;border-radius:14px;padding:10px 16px;transition:.2s}
+.btn.primary{background:linear-gradient(135deg,#ff8a7a,#ffb36b);color:#fff;box-shadow:0 8px 20px rgba(255,140,110,.4)}
+.btn.primary:hover{transform:translateY(-2px)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sky{background:linear-gradient(135deg,#3aa8ff,#7cd3ff);color:#fff;box-shadow:0 8px 20px rgba(58,168,255,.35)}
+.status-dot{font-size:13px;color:var(--ink2)}
+
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav.tabs button{border:none;cursor:pointer;font:inherit;font-weight:700;padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.6);color:var(--ink);backdrop-filter:blur(6px)}
+nav.tabs button.on{background:#fff;box-shadow:0 8px 20px rgba(58,120,200,.18);color:#1e6fd9}
+
+.card{background:var(--card);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.95);border-radius:var(--r);
+  padding:22px;margin-bottom:18px;box-shadow:0 14px 40px rgba(60,120,200,.12)}
+.card h2{margin:0 0 6px;font-size:22px}
+.card h3{margin:0 0 4px;font-size:18px}
+.lead{color:var(--ink2);margin:0 0 14px;line-height:1.7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+
+/* field */
+.field{border:1.5px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;background:#fff;position:relative}
+.field.mine{border-color:transparent;box-shadow:0 0 0 2.5px var(--accent,#3aa8ff),0 10px 26px rgba(58,168,255,.15)}
+.field.dim{opacity:.72}
+.field .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.field .label{font-weight:900;font-size:16px}
+.owner{font-size:12px;font-weight:700;color:#fff;padding:3px 9px;border-radius:999px}
+.limit{font-size:12px;color:var(--ink2);margin-left:auto}
+.limit.over{color:#e5484d;font-weight:700}
+.example{background:linear-gradient(135deg,#f3f9ff,#fff7f0);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.75;color:#3b4a63;white-space:pre-wrap;border-left:4px solid #9fd2ff}
+.example .ex-t{display:block;font-size:12px;font-weight:900;color:#3a8fe0;letter-spacing:.06em;margin-bottom:4px}
+.hint{font-size:13px;color:#8a6a2b;background:#fff8dc;border-radius:10px;padding:8px 10px;margin-top:8px}
+textarea{width:100%;font:inherit;font-size:15px;line-height:1.75;border:1.5px solid var(--line);border-radius:14px;padding:12px;min-height:110px;resize:vertical;color:var(--ink);background:#fcfeff}
+textarea:focus,input:focus,select:focus{outline:none;border-color:#7cc4ff;box-shadow:0 0 0 4px rgba(124,196,255,.25)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.seg{display:inline-flex;background:#f1f6fc;border-radius:12px;padding:3px}
+.seg button{border:none;background:transparent;font:inherit;font-size:13px;font-weight:700;padding:6px 10px;border-radius:9px;cursor:pointer;color:var(--ink2)}
+.seg button.on[data-s="沿用範例"]{background:#dff3ff;color:#1977c9}
+.seg button.on[data-s="已修改"]{background:#dcfaef;color:#0d8a68}
+.seg button.on[data-s="待討論"]{background:#fff0cf;color:#a86b00}
+.note{flex:1;min-width:200px;font:inherit;font-size:13px;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px}
+.mini{font-size:12px;color:var(--ink2)}
+.mini b{color:var(--ink)}
+.linkish{background:none;border:none;color:#1e6fd9;cursor:pointer;font:inherit;font-size:12px;text-decoration:underline;padding:0}
+
+/* subject cards */
+.subj-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.badge{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+
+/* dashboard */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:#fff;border-radius:16px;padding:14px;border:1.5px solid var(--line)}
+.stat .n{font-size:26px;font-weight:900}
+.prog{height:10px;border-radius:99px;background:#edf3fa;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;border-radius:99px}
+
+.case{background:linear-gradient(135deg,#fff,#fff6ee);border-radius:16px;padding:16px;border:1.5px dashed #ffc7a8;line-height:1.8}
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.t th{background:#eef7ff;font-weight:900}
+.t td.dot{text-align:center;color:#ff7b89;font-size:18px}
+
+/* preview */
+#preview h1{font-size:24px} #preview h2{font-size:19px;margin-top:26px;border-left:6px solid #7cc4ff;padding-left:10px}
+#preview h3{font-size:16px;margin-top:16px} #preview p,#preview li{line-height:1.8;white-space:pre-wrap}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;transition:.3s;z-index:99;
+  background:#fff;border-radius:16px;padding:12px 18px;font-weight:700;box-shadow:0 14px 34px rgba(40,90,160,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(160,200,240,.45);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.show{display:flex}
+.modal .box{background:#fff;border-radius:22px;max-width:640px;width:100%;max-height:80vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(40,90,160,.3)}
+.hist-item{border-bottom:1px solid var(--line);padding:10px 0;font-size:14px;white-space:pre-wrap;line-height:1.7}
+.hidden{display:none!important}
+@media print{
+  .sky,.bar,nav.tabs,.hero,.no-print{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;border:none;background:#fff}
+  section{display:none!important} section#tab-preview{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="sky">
+  <div class="sun"></div><div class="rays"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div>
+  <span class="sparkle" style="top:120px;left:22%"></span>
+  <span class="sparkle" style="top:220px;left:64%;animation-delay:-1.5s"></span>
+  <span class="sparkle" style="top:60px;left:48%;animation-delay:-2.6s"></span>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">116 年 AI 前瞻教學創新計畫｜主題四</span>
+    <h1>劇繪 AI 實驗室<br>從一鍵生成到協作創作</h1>
+    <p>AI 議題影片 × 五科協作 × SDGs × SEL。這裡是五科共備與教學大綱的鷹架：每一欄都先放好範例，請依您的實際課程修改、確認或標記待討論，存檔後即成為送審版本。</p>
+  </header>
+
+  <div class="bar no-print">
+    <label>我是</label>
+    <input id="tname" placeholder="老師姓名" style="width:120px">
+    <div class="chips" id="subjChips"></div>
+    <span class="spacer"></span>
+    <span class="status-dot" id="syncState">尚未連線</span>
+    <button class="btn ghost" id="btnLoad">載入最新版本</button>
+    <button class="btn primary" id="btnSave">儲存到試算表</button>
+  </div>
+
+  <nav class="tabs no-print" id="tabs"></nav>
+
+  <section id="tab-home"></section>
+  <section id="tab-plan" class="hidden"></section>
+  <section id="tab-lessons" class="hidden"></section>
+  <section id="tab-subjects" class="hidden"></section>
+  <section id="tab-outcome" class="hidden"></section>
+  <section id="tab-preview" class="hidden"></section>
+  <section id="tab-settings" class="hidden"></section>
+</div>
+
+<div class="modal" id="histModal"><div class="box"><div style="display:flex;align-items:center"><h3 style="margin:0" id="histTitle">修改紀錄</h3><span class="spacer"></span><button class="btn ghost" onclick="closeHist()">關閉</button></div><div id="histBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   設定：部署 GAS 後，把網頁應用程式網址貼在這裡
+   （若網頁本身就是由 GAS 提供，則不需要填）
+   ========================================================= */
+const GAS_URL = "";
+
+/* ---------- 科目 ---------- */
+const SUBJECTS = {
+  host:    {name:"主持人",   short:"主", color:"#ff8fb1"},
+  chinese: {name:"國文",     short:"國", color:"#ff7b89"},
+  info:    {name:"資訊科技", short:"資", color:"#3aa8ff"},
+  civics:  {name:"公民",     short:"公", color:"#2fc49d"},
+  arts:    {name:"表演藝術", short:"表", color:"#9b8cff"},
+  scout:   {name:"童軍",     short:"童", color:"#ffb020"}
+};
+const ALL = Object.keys(SUBJECTS);
+
+/* ---------- 共用案例 ---------- */
+const CASE = "示範議題「網路霸凌」（SDG 16、SEL 社會覺察）：校慶後台，八年級的小安換衣服時，同學阿哲拍下一張搞笑照片，傳到班群配上「笑死」。小美轉傳到別班群組，志明看到了，但什麼都沒說。各小隊也可以選交通安全、反毒、防詐騙、性別平等、校園永續等議題。";
+
+/* ---------- 欄位定義（鷹架範例） ----------
+   id, tab, group, label, owners, limit, example, hint */
+const F = [];
+function add(o){F.push(Object.assign({limit:0,hint:"",owners:["host"]},o));}
+
+/* 計畫書欄位 */
+add({id:"plan.title",tab:"plan",group:"計畫基本資料",label:"計畫名稱",example:"從一鍵生成到協作創作：國中生 AI 議題影片的人機分工與判斷",hint:"原名稱「從 AI 繪本到校園劇場：以排演與改寫培養國中生的數位法治判斷」也可沿用，請主持人決定。"});
+add({id:"plan.period",tab:"plan",group:"計畫基本資料",label:"計畫期程",example:"自 116 年 7 月 1 日至 117 年 3 月 31 日止，計 9 個月（依核定日調整）"});
+add({id:"plan.target",tab:"plan",group:"計畫基本資料",label:"實施對象與作品形式",example:"國中八年級 6 個班，每班約 30 人，共約 180 人。每班分 6 個製作小隊（4 到 5 人），每隊完成一部 3 到 5 分鐘的 AI 議題影片，全年級約 36 部；每位隊員至少負責一幕與一項製作職務。",hint:"若想維持每人一部影片，可改為「每人 1 到 2 分鐘、小隊互助」，請主持人決定。"});
+add({id:"plan.team",tab:"plan",group:"計畫基本資料",label:"團隊組成與分工",owners:ALL,
+ example:"資訊科技（主持人）：AI 影片生成、AI 音樂與配音、剪輯、字幕與 AI 標示；統籌與成果報告。\n國文（協同主持人 許綉玉老師）：劇本與旁白文稿、角色口吻、摹寫轉為畫面描述。\n公民：議題研究與觀點、事實與法律查核、著作權與肖像權、AI 生成標示。\n表演藝術：分鏡中的表演與每一幕的情緒節奏、配音的聲音表情、試映後的劇場檢驗。\n童軍：製作小隊的職務分工與進度管理、試映服務與觀眾回饋。\n團隊每月共備 1 次，由主持人召集。",
+ hint:"每位老師請確認自己那一行的工作內容是否符合實際。"});
+add({id:"plan.problem",tab:"plan",group:"要解決的教育問題",label:"為什麼要做這個計畫",owners:["host"],
+ example:"對話式 AI 影片工具已經能「說一句話就生成一部影片」。學生如果只是下指令，得到的是畫面漂亮、但觀點空洞、事實可能錯誤、角色前後不一致的影片，學到的只有操作。\n本計畫要回答主題四的核心問題：當 AI 能一鍵完成影片，學生還必須自己做什麼？我們的假設是：議題觀點、劇本、每一幕的安排、事實與法律判斷、情緒與節奏，以及對觀眾的責任，仍必須由學生完成；AI 則負責把這些決定快速變成畫面與聲音。"});
+add({id:"plan.equip",tab:"plan",group:"設備、軟體與網路環境",label:"設備、軟體與網路環境",owners:["info","host"],limit:200,
+ example:"學習載具：學校既有平板或筆電，每隊 2 到 3 台；電腦教室與校園無線網路支援課堂連線；表演藝術教室作為表演參考錄影與試映場地。\nAI 與數位工具：以學校教育版帳號使用生成式 AI 撰寫與檢查劇本、對話式 AI 影片生成工具、AI 音樂與語音工具，最後以 Canva 教育版剪輯、上字幕。教師統一建立帳號，學生不使用個人帳號，並匯出 AI 對話紀錄作為分析資料。",
+ hint:"請填入學校實際的載具數量與已授權的 AI 影片工具名稱。"});
+add({id:"plan.method",tab:"plan",group:"計畫執行策略或研究方法",label:"執行策略／研究方法",limit:300,
+ example:"本計畫採行動研究，以「一鍵版 vs 協作版」比較設計檢驗人機分工。每個小隊在課程開始時，先用一段指令讓 AI 直接生成一部影片（一鍵版）；之後依五科引導，由學生完成議題觀點、劇本、分鏡、聲音與剪輯，AI 只負責把學生的決定變成素材（協作版）。兩版以同一份評分規準比較，並請學生寫下差異與原因。資料來源包括兩版影片、人機創作日誌、劇本與分鏡修改紀錄、事實查核單、觀眾回饋與焦點訪談。前導經驗：資訊科技 AI 影音繪本已實施三年，去年加入國文摹寫與圖片比對後，學生更能聚焦畫面。"});
+add({id:"plan.rq",tab:"plan",group:"計畫執行策略或研究方法",label:"研究問題",
+ example:"1. 一鍵版與協作版影片，在議題觀點、事實正確性、角色一致性與觀眾理解上有什麼差異？\n2. 學生在每個製作環節採用、修改、拒絕 AI 產出的比例與理由為何？\n3. 學生如何描述「哪些事交給 AI、哪些必須自己做」？這個看法在製作前後有什麼改變？\n4. 試映與觀眾回饋如何改變學生對影片的修改？"});
+add({id:"plan.design",tab:"plan",group:"計畫執行策略或研究方法",label:"人機分工原則",
+ example:"交給 AI：把學生的描述快速變成畫面、音樂、配音初稿；提出多個版本供比較；檢查錯字與格式。\n學生必須自己做：決定議題與觀點、寫劇本與對白、安排每一幕要表達什麼、查證事實與法律、判斷畫面與聲音是否符合情緒、剪出節奏、對觀眾負責（標示 AI、尊重著作權與肖像權）。\n每部影片片尾附「人機創作聲明」，列出哪些由 AI 生成、哪些由學生完成。"});
+add({id:"plan.content",tab:"plan",group:"實施主題與內容",label:"實施主題／內容",owners:ALL,limit:500,
+ example:"本計畫實施於國中八年級，以「AI 議題影片」為核心，結合資訊科技、國文、公民、表演藝術、童軍五科。每個製作小隊選一個生活議題，並連結一項 SDGs 目標與一項 SEL 社會情緒能力，例如以「網路霸凌」連結 SDG 16 與「社會覺察」，以「交通安全」連結 SDG 3、11 與「負責任的決策」。\n影片製作分為六個階段：議題與觀點、劇本、分鏡與每一幕安排、生成畫面與聲音、剪輯字幕與標示、試映與回修。五科各負責一個階段，引導學生做出 AI 無法替代的決定。\n創新之處在於讓學生先做一部 AI 一鍵生成的影片，再做一部人機協作的影片，親眼比較兩者差異，具體回答「AI 能一鍵完成之後，學生真正該學什麼」。"});
+add({id:"plan.ethics",tab:"plan",group:"研究倫理與 AI 使用規範",label:"研究倫理、個資與 AI 使用規範",owners:["host","info","civics"],
+ example:"勾選「涉及研究倫理與個資保護，實施前將依規定向研究倫理審查委員會提出申請」。\n・實施前發放家長同意書，說明 AI 工具用途、資料蒐集範圍、作品公開方式與退出方式。\n・學生使用學校統一建立的教育版帳號，遵守工具年齡分級；不上傳真人照片、聲音或同學個資，不以真人臉孔或聲音生成內容。\n・影片情境為虛構；AI 素材依工具授權條款使用；片尾附人機創作聲明與 AI 生成標示。\n・作品公開前經學生與家長同意，研究資料去識別化後存放於學校雲端。\n・教師審閱 AI 生成內容，排除性別刻板印象與歧視性內容。"});
+add({id:"plan.timeline",tab:"plan",group:"工作進度表",label:"9 個月工作進度",
+ example:"7–8 月：五科共備、議題與 SDGs／SEL 對照表、提示詞範本、查核單與評分規準開發\n8–9 月：研究倫理審查、家長同意、一鍵版影片製作\n9–11 月：階段 1 至 3（議題觀點、劇本、分鏡）\n11–12 月：階段 4 至 5（生成畫面聲音、剪輯字幕）、期中分享\n12–1 月：階段 6 試映服務與回修\n1–2 月：資料分析、焦點訪談\n2–3 月：影展與成果報告、期末發表",
+ hint:"請各科確認自己的授課月份是否排得進去。"});
+
+/* 議題 × SDGs × SEL */
+const THEMES=[
+ ["資訊安全／網路霸凌","SDG 16 和平正義與健全制度","社會覺察、負責任的決策"],
+ ["交通安全","SDG 3 健康與福祉、SDG 11 永續城鄉","負責任的決策、自我管理"],
+ ["反毒與健康","SDG 3 健康與福祉","自我管理、人際技巧（拒絕技巧）"],
+ ["防詐騙與金融素養","SDG 16、SDG 8 就業與經濟成長","負責任的決策"],
+ ["性別平等與尊重","SDG 5 性別平等","社會覺察、人際技巧"],
+ ["校園永續與減塑","SDG 12 責任消費與生產、SDG 13 氣候行動","負責任的決策"]
+];
+add({id:"theme.list",tab:"plan",group:"議題 × SDGs × SEL",label:"可選議題對照表",owners:ALL,
+ example:THEMES.map(t=>`${t[0]}｜${t[1]}｜SEL：${t[2]}`).join("\n"),
+ hint:"SEL 採 CASEL 五大能力：自我覺察、自我管理、社會覺察、人際技巧、負責任的決策。各科可增加適合本科的議題。"});
+
+/* 製作流程（六階段） */
+const LESSONS = [
+ {n:0,title:"一鍵版影片（基準）",owners:["info"],periods:"1 節",
+  ai:"依一段指令直接生成完整影片",human:"只寫一段指令，存檔留作比較",
+  task:"每個小隊用一段指令，讓 AI 影片工具直接生成一部 1 分鐘的議題影片，存為一鍵版。",
+  product:"一鍵版影片、第一印象紀錄（哪裡好、哪裡怪）",
+  example:"・小隊輸入：「做一部 1 分鐘的影片，主題是不要亂傳同學的照片。」\n・AI 生成的影片畫面漂亮，但角色在第 2 幕換了臉，結尾是全班抱在一起和好，旁白說「轉傳照片會被判刑三年」。\n・學生先寫下第一印象，不急著修改，留到最後和協作版比較。"},
+ {n:1,title:"議題與觀點",owners:["civics","scout"],periods:"2 節",
+  ai:"整理資料、提出不同立場",human:"選議題、查證、決定影片要說的一句話與目標觀眾",
+  task:"選定議題並連結 SDGs 與 SEL，查證事實與法律，寫出影片的核心訊息與目標觀眾。",
+  product:"議題卡（議題、SDG、SEL、核心訊息、目標觀眾）、事實查核單",
+  example:"・小隊選「網路霸凌」，連結 SDG 16 與 SEL「社會覺察」。\n・請 AI 整理相關法律，AI 寫「轉傳照片會被判刑三年」；公民課查證後改為「可能侵害肖像權與隱私，須負民事責任，情節嚴重者可能觸法」。\n・核心訊息：「看到了，你可以不轉傳，也可以陪他找老師。」目標觀眾：七年級新生。"},
+ {n:2,title:"劇本",owners:["chinese"],periods:"2 至 3 節",
+  ai:"提出劇本初稿與對白版本",human:"決定角色、轉折與口吻，改寫成自己的劇本與旁白",
+  task:"把核心訊息寫成有起承轉合的劇本：角色設定、對白、旁白文稿。",
+  product:"角色卡、劇本（含對白與旁白）、AI 初稿與修改對照",
+  example:"・AI 初稿的對白：「我深感抱歉，我將立即刪除。」學生判斷不像國中生，改成「啊…對不起啦，我刪掉。」\n・用當事人、轉傳者、旁觀者三個視角各寫一段旁白，選出最能打動觀眾的一段。\n・把角色外貌摹寫成畫面描述：「穿運動服的國中男生，短髮，背藍色書包。」讓每一幕角色長得一樣。"},
+ {n:3,title:"分鏡與每一幕安排",owners:["arts","info"],periods:"2 節",
+  ai:"把每一幕描述生成分鏡草圖",human:"決定幾幕、每幕要表達什麼、鏡頭景別、情緒與秒數",
+  task:"把劇本拆成 6 到 10 幕，設計每一幕的畫面、鏡頭、表演情緒、秒數與轉場。",
+  product:"分鏡表（幕次、畫面描述、景別、情緒、台詞、秒數、音效）",
+  example:"・第 3 幕「志明看到照片」：特寫手機螢幕 2 秒 → 中景志明猶豫 3 秒 → 停格。\n・表藝老師帶學生用身體演一次，發現「猶豫」要靠手指停在螢幕上方的動作，寫進分鏡描述。\n・資訊老師示範把分鏡描述變成 AI 提示詞，保持同一套角色描述。"},
+ {n:4,title:"生成畫面與聲音",owners:["info","arts"],periods:"2 至 3 節",
+  ai:"依分鏡生成畫面、配樂、配音初稿",human:"比對分鏡、決定採用哪個版本、親自錄或指導配音的情緒",
+  task:"依分鏡逐幕生成畫面，生成配樂與音效，錄製或生成旁白配音。",
+  product:"素材庫、AI 取捨紀錄（每一幕採用／修改／拒絕與理由）",
+  example:"・第 3 幕 AI 畫面裡志明在笑，學生拒絕並把描述加上「眉頭皺起、嘴角向下」。\n・AI 配樂太歡樂，改成「低沉、鋼琴、慢速」。\n・表藝老師指導旁白的聲音表情：在「但他什麼都沒說」之前停一拍。"},
+ {n:5,title:"剪輯、字幕與標示",owners:["info","civics"],periods:"2 節",
+  ai:"自動字幕、建議剪輯點",human:"剪出節奏、校對字幕、確認授權、寫人機創作聲明",
+  task:"用 Canva 剪輯，調整節奏、加字幕，檢查素材授權，片尾加上人機創作聲明。",
+  product:"協作版影片、素材授權檢核表、人機創作聲明",
+  example:"・自動字幕把「志明」聽成「至明」，學生逐句校對。\n・公民檢核：沒有使用真人照片，AI 音樂依工具授權使用，片尾標示「畫面與配樂由 AI 生成；劇本、分鏡、旁白、剪輯由本隊完成」。"},
+ {n:6,title:"試映、比較與回修",owners:ALL,periods:"2 至 3 節",
+  ai:"不使用",human:"放映給真實觀眾、收集回饋、比較兩版、回修",
+  task:"小隊到七年級或鄰近國小試映並導讀，收集回饋；比較一鍵版與協作版，完成回修與反思。",
+  product:"服務方案、觀眾回饋單、兩版比較表、影片定稿、個人反思",
+  example:"・童軍小隊先訪問七年級需要什麼，再設計 15 分鐘試映導讀：播放、提問「如果你是志明會怎麼做」、發求助小卡。\n・觀眾說「第 4 幕太快看不懂」，學生把那一幕延長 2 秒。\n・兩版比較：一鍵版畫面較華麗，但協作版的角色一致、法律正確、觀眾看得懂結局。"}
+];
+LESSONS.forEach(l=>{
+  const g=`階段 ${l.n}｜${l.title}（建議 ${l.periods}）`;
+  add({id:`lesson${l.n}.task`,tab:"lessons",group:g,label:"學生任務",owners:l.owners,example:l.task});
+  add({id:`lesson${l.n}.split`,tab:"lessons",group:g,label:"人機分工",owners:l.owners,example:`交給 AI：${l.ai}\n學生必須自己做：${l.human}`});
+  add({id:`lesson${l.n}.example`,tab:"lessons",group:g,label:"課堂實例（網路霸凌影片）",owners:l.owners,example:l.example,hint:"可改成您實際會用的提問、題目或活動。"});
+  add({id:`lesson${l.n}.product`,tab:"lessons",group:g,label:"留下的成果",owners:l.owners,example:l.product});
+});
+
+/* 五科教學大綱鷹架 */
+const SUBJ = {
+ chinese:{stage:"階段 2 劇本（主責）、階段 3 分鏡的畫面描述（協助）",
+  decision:"這句台詞像這個角色會說的嗎？故事的轉折夠不夠打動觀眾？",
+  unit:"單元：劇本與旁白寫作（搭配摹寫）\n節數：3 節（八上第 ○–○ 週）",
+  goal:"1. 能寫出有起承轉合的短劇本，角色口吻一致。\n2. 能用摹寫把角色與場景轉為具體畫面描述。\n3. 能判斷並改寫 AI 劇本中不自然的對白。",
+  flow:"第 1 節：讀範例短片劇本，分析起承轉合；小隊用三種視角（當事人、轉傳者、旁觀者）各寫一段旁白。\n第 2 節：請 AI 依核心訊息寫劇本初稿，學生逐句標記「保留／改寫／刪除」並改寫。\n第 3 節：角色與場景摹寫：把外貌、穿著、表情寫成畫面描述，與 AI 生成圖比對後修正。",
+  aiRule:"AI 可以：提出劇本初稿、提供不同對白版本、檢查錯字。\n學生必須自己做：決定角色與轉折、改寫對白口吻、撰寫旁白、完成角色與場景摹寫。",
+  product:"角色卡、劇本（含對白與旁白）、AI 初稿與修改對照表、角色摹寫描述",
+  assess:"劇本評分規準（4 級分）：結構完整、角色口吻一致、對白自然、旁白能傳達核心訊息；另看修改對照表中改寫理由是否具體。",
+  theme:"SEL：社會覺察（站在不同角色立場寫作）",
+  comp:"國-J-A2 透過欣賞各類文本，培養思辨的能力\n國-J-B2 運用科技、資訊與各類媒體所提供的素材",
+  perf:"6-Ⅳ-3 靈活運用仿寫、改寫等技巧，增進寫作能力\n6-Ⅳ-6 運用資訊科技編輯作品，發表個人見解",
+  content:"Ba-Ⅳ-2 各種描寫的作用及呈現的效果\nBe-Ⅳ-3 以簡報、讀書報告、演講稿、劇本等格式與寫作方法為主",
+  station:"第 2 站「劇本診所」：AI 劇本初稿與學生改寫版並排；訪客挑出一句最不自然的 AI 台詞並改寫。"},
+ info:{stage:"階段 0 一鍵版、階段 4 生成畫面與聲音、階段 5 剪輯字幕（主責）",
+  decision:"AI 生成的畫面、音樂、配音，我採用、修改或拒絕哪一個？為什麼？",
+  unit:"單元：AI 議題影片專題製作（專題製作／新興科技）\n節數：6 節（八上第 ○–○ 週）",
+  goal:"1. 能把分鏡轉為有效的 AI 提示詞，維持角色與畫面一致。\n2. 能比較 AI 產出版本並說明取捨理由。\n3. 能用 Canva 完成剪輯、字幕與人機創作聲明。",
+  flow:"第 1 節：一鍵版影片製作與第一印象紀錄。\n第 2 節：分鏡轉提示詞：角色描述固定化、景別與動作描述。\n第 3–4 節：逐幕生成畫面、配樂與配音，填寫 AI 取捨紀錄。\n第 5 節：Canva 剪輯節奏、字幕校對。\n第 6 節：素材授權檢查、片尾人機創作聲明、匯出影片。",
+  aiRule:"AI 可以：生成畫面、配樂、配音初稿與自動字幕。\n學生必須自己做：撰寫與調整提示詞、比較版本並決定取捨、剪輯節奏、校對字幕、寫人機創作聲明。",
+  product:"一鍵版與協作版影片、提示詞紀錄、AI 取捨紀錄、人機創作聲明",
+  assess:"影片技術規準（4 級分）：畫面與角色一致性、聲音與畫面搭配、剪輯節奏、字幕正確；取捨紀錄看理由是否對應分鏡與議題。",
+  theme:"SDG 4 優質教育（數位素養）；SEL：負責任的決策",
+  comp:"科-J-A3 利用科技資源，擬定與執行科技專題活動\n科-J-C1 理解科技與人文議題，培養守法觀念與公民意識",
+  perf:"運 t-IV-3 能設計資訊作品以解決生活問題\n運 c-IV-3 能應用資訊科技與他人合作進行數位創作\n運 a-IV-2 能了解資訊科技相關之法律、倫理及社會議題",
+  content:"資 T-IV-2 資訊科技應用專題\n資 H-IV-6 資訊科技對人類生活之影響（新興科技：生成式 AI）",
+  station:"第 4 站「一鍵版 vs 協作版」放映廳：兩版影片並排播放；訪客投票哪一版比較能打動人，並說出理由。"},
+ civics:{stage:"階段 1 議題與觀點（主責）、階段 5 授權與標示檢核（協助）",
+  decision:"影片說的事實和法律正確嗎？這個素材我可以用嗎？",
+  unit:"單元：議題探究與數位法治（搭配人權、智慧財產權單元）\n節數：3 節（八上第 ○–○ 週）",
+  goal:"1. 能說明議題涉及的權利與法律責任。\n2. 能查證 AI 提供的事實與法律內容並改正錯誤。\n3. 能判斷影音素材的著作權與肖像權並正確標示 AI 生成內容。",
+  flow:"第 1 節：議題選擇與 SDGs 連結；分析議題涉及哪些人的權利。\n第 2 節：請 AI 整理法律與數據，學生用官方來源逐條查證，填事實查核單。\n第 3 節：著作權、合理使用、肖像權與 AI 生成標示；檢核小隊影片素材。",
+  aiRule:"AI 可以：整理資料、提出不同立場的說法。\n學生必須自己做：用可信來源查證、改正錯誤、判斷素材能不能用、決定如何標示。",
+  product:"議題卡、事實查核單（AI 原句、查證來源、修正後句子）、素材授權檢核表",
+  assess:"查核規準（4 級分）：查證來源可信、錯誤是否被找出與改正、授權判斷正確、標示完整。",
+  theme:"SDG 16 和平正義與健全制度；SEL：負責任的決策",
+  comp:"社-J-A2 覺察人類生活相關議題，分析判斷及反思\n社-J-C1 培養道德思辨與實踐能力、尊重人權的態度",
+  perf:"公 1c-Ⅳ-1 運用公民知識，提出自己對公共議題的見解\n社 2b-Ⅳ-1 感受個人或不同群體在社會處境中的經歷與情緒，並了解其抉擇",
+  content:"公 Bj-Ⅳ-4 智慧財產權為什麼需要保障？日常生活中如何合理使用他人的著作？\n公 Bj-Ⅳ-3 侵權行為的概念與責任\n公 Ad-Ⅳ-1 為什麼保障人權與維護人性尊嚴有關",
+  station:"第 1 站「抓出 AI 的錯」：AI 寫錯的事實與法律，旁邊是學生查證後的版本；訪客從三句話中找出錯的那一句。"},
+ arts:{stage:"階段 3 分鏡與每一幕安排（主責）、階段 4 配音聲音表情（協助）",
+  decision:"這一幕的情緒對嗎？換一個動作、一個停頓，觀眾的感受會有什麼不同？",
+  unit:"單元：應用劇場與影像表演\n節數：2 至 3 節（八上第 ○–○ 週）",
+  goal:"1. 能用身體與聲音表現角色情緒，並轉化為分鏡描述。\n2. 能安排每一幕的情緒起伏與節奏。\n3. 能透過定格與換角色，檢驗劇情是否貼近真實生活。",
+  flow:"第 1 節：讀劇與定格畫面：把劇本關鍵幕演出來，找出情緒轉折點。\n第 2 節：分鏡工作坊：用身體試出動作與表情，寫進分鏡的「情緒」與「動作」欄；決定每幕秒數。\n第 3 節（可選）：旁白與配音的聲音表情練習：停頓、語速、音量。",
+  aiRule:"AI 可以：依分鏡描述生成畫面草圖。\n學生必須自己做：用身體試出表演、決定每幕情緒與節奏、指導配音的聲音表情。",
+  product:"分鏡表（含情緒、動作、秒數）、定格照片、劇場發現卡",
+  assess:"分鏡與表演規準（4 級分）：每幕目的清楚、情緒與動作具體、節奏安排合理；劇場發現卡能說出修改理由。",
+  theme:"SEL：自我覺察、社會覺察（體會角色情緒）",
+  comp:"藝-J-A2 嘗試設計思考，探索藝術實踐解決問題的途徑\n藝-J-C1 探討藝術活動中社會議題的意義",
+  perf:"表 1-Ⅳ-2 能理解表演的形式、文本與表現技巧並創作發表\n表 3-Ⅳ-3 能結合科技媒體傳達訊息，展現多元表演形式的作品",
+  content:"表 E-Ⅳ-2 角色建立與表演、各類型文本分析與創作\n表 P-Ⅳ-3 影片製作、媒體應用、電腦與行動裝置相關應用程式",
+  station:"第 3 站「停格劇場」：現場演出一部影片的關鍵幕，停格時觀眾提議下一個動作，再對照影片版本。"},
+ scout:{stage:"製作小隊組織（全程）、階段 6 試映服務（主責）",
+  decision:"誰負責什麼？隊友卡關時我能怎麼幫？觀眾需要什麼，我們的影片幫得上忙嗎？",
+  unit:"單元：服務學習（若國八為野外旅行單元，改為旅行安全影片）\n節數：3 節（八上第 ○–○ 週）",
+  goal:"1. 能依小隊制度分配製作職務並管理進度。\n2. 能評估服務對象需求並規劃試映導讀方案。\n3. 能執行服務並反思影片對觀眾的影響。",
+  flow:"第 1 節：製作小隊編組：導演、編劇、分鏡、美術、聲音、剪輯、製片等職務分配，訂定進度看板與互助規則。\n第 2 節：服務需求評估：訪問七年級或國小教師；規劃 15 分鐘試映導讀流程與分工。\n第 3 節：執行試映服務，收集觀眾回饋，小隊反思與回修計畫。",
+  aiRule:"AI 可以：協助整理訪談重點、產生回饋問卷題目初稿。\n學生必須自己做：分工協調、互助解決問題、與服務對象溝通、帶領導讀、反思。",
+  product:"小隊職務表與進度看板、服務方案、觀眾回饋單、小隊反思",
+  assess:"小隊與服務規準（4 級分）：職務分工清楚、互助行動具體、服務方案符合需求、反思能連結回修。",
+  theme:"SEL：人際技巧、負責任的決策；SDG 4 優質教育（同儕教育）",
+  comp:"綜-J-C1 規劃、執行服務學習和戶外學習活動，落實公民關懷\n綜-J-C2 運用合宜的人際互動技巧，經營良好的人際關係",
+  perf:"2b-IV-2 體會參與團體活動的歷程，發揮個人正向影響\n3b-IV-1 落實社會服務的關懷行動",
+  content:"童 Aa-IV-2 小隊制度的分工、團隊合作與團體動力\n童 Bb-IV-1 服務需求的評估\n童 Bb-IV-2 服務活動方案的規劃與執行\n童 Bb-IV-3 服務活動的反思",
+  station:"第 5 站「影片服務站」：服務照片、觀眾回饋與小隊反思；訪客寫一張回饋卡給影片作者。"}
+};
+const SUBJ_FIELDS = [
+ ["stage","負責的影片製作階段"],["decision","學生要做的決定"],["unit","單元名稱、節數與週次"],["goal","教學目標"],
+ ["flow","每節教學活動流程"],["aiRule","本科的人機分工規範"],["product","學生產出"],["assess","評量方式與規準"],
+ ["theme","可連結的議題、SDGs、SEL"],["comp","領域核心素養"],["perf","學習表現"],["content","學習內容"],["station","影展站點"]
+];
+Object.keys(SUBJ).forEach(k=>{
+  const s=SUBJ[k];
+  SUBJ_FIELDS.forEach(([f,label])=>{
+    let hint="";
+    if(f==="unit") hint="請改成本科實際的單元名稱，並填入週次。";
+    if(f==="flow") hint="這是教學大綱的核心：請依實際節數改寫每一節要做的事。";
+    if(f==="aiRule") hint="請寫清楚本科允許 AI 做什麼、哪些一定要學生自己完成，這是主題四評審最在意的部分。";
+    if(k==="scout"&&f==="unit") hint="童軍課綱不分年級，請依貴校教科書確認國八單元，選擇服務學習版或旅行安全備案。";
+    add({id:`subj.${k}.${f}`,tab:"subjects",group:SUBJECTS[k].name,subj:k,label,owners:[k],example:s[f]||"",hint});
+  });
+});
+
+/* 成果 */
+add({id:"out.benefit",tab:"outcome",group:"預期效益",label:"預期效益",limit:300,owners:ALL,
+ example:"本計畫預期建立一套「學生決定、AI 生成、真實觀眾檢驗」的影片人機協作模式，並以一鍵版與協作版的比較，具體回答學生在 AI 時代不可被取代的能力。\n量化目標：全年級完成約 36 部協作版影片與人機創作聲明；80% 學生能找出並改正至少一處 AI 的事實或法律錯誤；協作版在議題觀點、事實正確性與觀眾理解的得分高於一鍵版。\n質化目標：歸納學生對「哪些交給 AI、哪些自己做」的看法與改變；分析觀眾回饋如何影響回修。"});
+add({id:"out.rubric",tab:"outcome",group:"影片評分規準",label:"影片評分規準（兩版共用）",owners:ALL,
+ example:"每項 4 級分：\n1. 議題觀點：核心訊息清楚，連結 SDGs 與 SEL\n2. 事實與法律正確\n3. 劇本與角色：結構完整、口吻一致\n4. 分鏡與畫面：每幕目的清楚、角色前後一致\n5. 聲音：配樂、配音情緒符合場景\n6. 剪輯與字幕：節奏合宜、字幕正確\n7. 合法與標示：授權正確、片尾人機創作聲明完整\n8. 觀眾理解：試映觀眾能說出影片想傳達的事"});
+add({id:"out.present",tab:"outcome",group:"成果呈現",label:"成果呈現方式",owners:ALL,
+ example:"・學生作品：約 36 部 AI 議題影片，每部附一鍵版對照與人機創作聲明，於線上影展頁與成果展放映。\n・試映服務：七年級或鄰近國小的服務紀錄與觀眾回饋。\n・研究證據：兩版評分比較、取捨比例、查核正確率、反思編碼，寫入成果報告。\n・教學資源包：五科教學大綱、議題與 SDGs／SEL 對照表、提示詞範本、分鏡表、查核單、評分規準，上傳教育部指定平台。"});
+add({id:"out.expo",tab:"outcome",group:"「劇繪實驗室」AI 影展",label:"影展整體規劃",owners:ALL,
+ example:"五站闖關，順著一部影片的製作流程走：訪客拿闖關卡，在每一站做出與學生相同的判斷。展期 1 天，場地為圖書館或活動中心，八年級學生輪值導覽。\n出口留言牆請訪客回答「AI 能一鍵做影片之後，人還要學什麼？」，回收作為補充資料。",
+ hint:"各科的展站內容請到「五科教學大綱」頁的「影展站點」修改。"});
+add({id:"out.budget",tab:"outcome",group:"經費概算",label:"經費概算（詳見經費規劃表）",owners:["host"],
+ example:"人事費 36,760 元：主持人 2,500 元 × 9 個月、協同主持人 1,500 元 × 9 個月、補充保費。\n業務費 63,240 元：教師 AI 授權、協同教學與代課鐘點、講座、膳費、資料蒐集、影展布置、印刷、旅費、雜支。\n業務費（特殊需求）19,500 元：AI 影片生成額度，每帳號估 1,500 元 × 13 帳號（6 班各 2 帳號供小隊輪用，1 帳號供教師示範與一鍵版）。\n合計 119,500 元。",
+ hint:"AI 影片生成額度單價為估算，請依實際報價調整。"});
+add({id:"out.tools",tab:"outcome",group:"評量工具與學習單",label:"評量工具清單",owners:ALL,
+ example:"・議題卡與事實查核單、素材授權檢核表（公民）\n・角色卡、劇本修改對照表（國文）\n・分鏡表、劇場發現卡（表藝）\n・提示詞紀錄、AI 取捨紀錄、人機創作聲明（資訊）\n・小隊職務表、服務方案、觀眾回饋單（童軍）\n・影片評分規準、兩版比較表、個人反思（全體）"});
+
+const FIELD = Object.fromEntries(F.map(f=>[f.id,f]));
+
+/* ---------- 狀態 ---------- */
+const LS="dramalab.v3";
+let state = JSON.parse(localStorage.getItem(LS)||"{}");
+state.values = state.values||{};   // id -> {content,status,note,by,subject,at,dirty}
+state.me = state.me||{name:"",subject:"host"};
+state.url = state.url||GAS_URL;
+function persist(){localStorage.setItem(LS,JSON.stringify(state));}
+function val(id){return state.values[id]||null;}
+function contentOf(id){const v=val(id);return v&&v.content!=null?v.content:FIELD[id].example;}
+
+/* ---------- API ---------- */
+const hasRun = typeof google!=="undefined" && google.script && google.script.run;
+function runGas(fn,arg){return new Promise((res,rej)=>{google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](arg);});}
+const api={
+  async latest(){
+    if(hasRun) return runGas("getLatest");
+    if(!state.url) throw new Error("尚未設定 GAS 網址");
+    const r=await fetch(state.url+"?action=latest"); return r.json();
+  },
+  async history(id){
+    if(hasRun) return runGas("getHistory",id);
+    const r=await fetch(state.url+"?action=history&field="+encodeURIComponent(id)); return r.json();
+  },
+  async save(payload){
+    if(hasRun) return runGas("saveRecords",payload);
+    if(!state.url) throw new Error("尚未設定 GAS 網址");
+    const r=await fetch(state.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    return r.json();
+  }
+};
+
+/* ---------- UI helpers ---------- */
+const $=s=>document.querySelector(s);
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("show"),2600);}
+function ownerBadges(o){return o.map(k=>`<span class="owner" style="background:${SUBJECTS[k].color}">${SUBJECTS[k].name}</span>`).join("");}
+function isMine(f){return f.owners.includes(state.me.subject);}
+
+function fieldHTML(f){
+  const v=val(f.id)||{}; const c=contentOf(f.id); const st=v.status||"未確認";
+  const mine=isMine(f);
+  const lim=f.limit?`<span class="limit" data-lim="${f.id}">${[...c].length} / ${f.limit} 字</span>`:`<span class="limit"></span>`;
+  const by=v.by?`<span class="mini">最後修改：<b>${esc(v.by)}</b>（${esc(SUBJECTS[v.subject]?.name||"")}）${esc(v.at||"")}</span>`:"";
+  return `<div class="field ${mine?"mine":"dim"}" style="--accent:${SUBJECTS[f.owners[0]].color}" data-id="${f.id}">
+   <div class="head"><span class="label">${esc(f.label)}</span>${f.owners.length===ALL.length?'<span class="owner" style="background:#7aa7d9">全體</span>':ownerBadges(f.owners)}${lim}</div>
+   ${f.example?`<div class="example"><span class="ex-t">鷹架範例</span>${esc(f.example)}</div>`:""}
+   ${f.hint?`<div class="hint">${esc(f.hint)}</div>`:""}
+   <div style="margin-top:10px"><textarea data-f="${f.id}" placeholder="${f.example?"可直接修改範例文字":"請填寫"}">${esc(c)}</textarea></div>
+   <div class="row">
+     <div class="seg" data-seg="${f.id}">${["沿用範例","已修改","待討論"].map(s=>`<button data-s="${s}" class="${st===s?"on":""}">${s}</button>`).join("")}</div>
+     <input class="note" data-n="${f.id}" placeholder="給其他老師的備註（選填）" value="${esc(v.note||"")}">
+     <button class="linkish" data-reset="${f.id}">還原範例</button>
+     <button class="linkish" data-hist="${f.id}">修改紀錄</button>
+   </div>
+   <div class="row">${by}</div>
+  </div>`;
+}
+function groupHTML(tab){
+  const groups={};F.filter(f=>f.tab===tab).forEach(f=>{(groups[f.group]=groups[f.group]||[]).push(f);});
+  return Object.entries(groups).map(([g,fs])=>`<div class="card"><h2>${esc(g)}</h2>${fs.map(fieldHTML).join("")}</div>`).join("");
+}
+
+/* ---------- Tabs ---------- */
+const TABS=[["home","總覽"],["plan","計畫書主體"],["lessons","影片製作流程"],["subjects","五科教學大綱"],["outcome","成果與評量"],["preview","送審版預覽"],["settings","設定"]];
+let current="home";
+function renderTabs(){
+  $("#tabs").innerHTML=TABS.map(([k,n])=>`<button class="${k===current?"on":""}" data-tab="${k}">${n}</button>`).join("");
+}
+function show(tab){current=tab;renderTabs();TABS.forEach(([k])=>$("#tab-"+k).classList.toggle("hidden",k!==tab));render(tab);window.scrollTo({top:0,behavior:"smooth"});}
+
+function render(tab){
+  const el=$("#tab-"+tab);
+  if(tab==="home") el.innerHTML=homeHTML();
+  if(tab==="plan") el.innerHTML=`<div class="card"><h2>計畫書主體</h2><p class="lead">依附件 2 格式排列。有字數上限的欄位會即時計算字數。外框發亮的是您負責的欄位。</p></div>`+groupHTML("plan");
+  if(tab==="lessons") el.innerHTML=`<div class="card"><h2>影片製作流程：從一鍵版到協作版</h2><p class="lead">AI 已經能一句話生成影片。本計畫先讓每個小隊做一部「一鍵版」，再經過六個階段做出「協作版」，最後比較兩者。以下用同一個示範議題說明，各科可改成自己的題目與活動。</p><div class="case"><b>示範〈那張被轉傳的照片〉</b><br>${esc(CASE)}</div></div>`+groupHTML("lessons");
+  if(tab==="subjects") el.innerHTML=subjectsHTML();
+  if(tab==="outcome") el.innerHTML=`<div class="card"><h2>成果與評量</h2><p class="lead">預期效益、成果展與評量工具。</p></div>`+groupHTML("outcome");
+  if(tab==="preview") el.innerHTML=previewHTML();
+  if(tab==="settings") el.innerHTML=settingsHTML();
+}
+
+function homeHTML(){
+  const stat=ALL.map(k=>{
+    const mine=F.filter(f=>f.owners.includes(k)); const done=mine.filter(f=>{const s=val(f.id)?.status;return s==="沿用範例"||s==="已修改";}).length;
+    const pend=mine.filter(f=>val(f.id)?.status==="待討論").length; const p=mine.length?Math.round(done/mine.length*100):0;
+    return `<div class="stat"><div style="display:flex;align-items:center;gap:8px"><span class="badge" style="background:${SUBJECTS[k].color};width:34px;height:34px;font-size:15px;border-radius:10px">${SUBJECTS[k].short}</span><b>${SUBJECTS[k].name}</b></div>
+      <div class="n">${p}%</div><div class="mini">已確認 ${done} / ${mine.length}・待討論 ${pend}</div><div class="prog"><i style="width:${p}%;background:${SUBJECTS[k].color}"></i></div></div>`;
+  }).join("");
+  const pending=F.filter(f=>val(f.id)?.status==="待討論");
+  return `<div class="card"><h2>這個網頁怎麼用</h2>
+   <ol class="lead" style="margin:0;padding-left:20px">
+    <li>在上方填姓名、點選您的科目，您負責的欄位會發亮。</li>
+    <li>每一欄都附有「鷹架範例」，下方文字框已預填，直接修改成您實際可實施的內容即可。</li>
+    <li>改完後在每欄選「沿用範例」「已修改」或「待討論」，需要時留備註給其他老師。</li>
+    <li>按右上角「儲存到試算表」，所有修改都會留紀錄；「載入最新版本」可看到其他老師的修改。</li>
+    <li>全部確認後，到「送審版預覽」複製或列印，即為送審版本。</li>
+   </ol></div>
+   <div class="card"><h2>五科確認進度</h2><div class="stats">${stat}</div></div>
+   <div class="card"><h2>核心構想</h2><p class="lead">AI 已經能「說一句話就生成一部影片」。本計畫要回答：那學生還必須自己做什麼？每個小隊先做一部 AI 一鍵版影片，再由五科引導完成議題觀點、劇本、分鏡、聲音與剪輯，做出協作版，最後比較兩版。影片連結生活議題、SDGs 與 SEL。</p><table class="t"><tr><th>階段</th><th>主責</th><th>交給 AI</th><th>學生必須自己做</th></tr>${LESSONS.map(l=>`<tr><td><b>${l.n}. ${esc(l.title)}</b></td><td>${l.owners.length===ALL.length?"全體":l.owners.map(o=>`<span style="color:${SUBJECTS[o].color};font-weight:700">${SUBJECTS[o].name}</span>`).join("、")}</td><td>${esc(l.ai)}</td><td>${esc(l.human)}</td></tr>`).join("")}</table><p class="lead" style="margin-top:14px"><b>議題 × SDGs × SEL 參考</b></p><table class="t"><tr><th>議題</th><th>SDGs</th><th>SEL 能力</th></tr>${THEMES.map(t=>`<tr><td>${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td></tr>`).join("")}</table><p class="lead" style="margin-top:14px"><b>五科負責的學生決定</b></p>
+   <table class="t"><tr><th>科目</th><th>學生要做的決定</th></tr>${Object.keys(SUBJ).map(k=>`<tr><td><b style="color:${SUBJECTS[k].color}">${SUBJECTS[k].name}</b></td><td>${esc(contentOf(`subj.${k}.decision`))}</td></tr>`).join("")}</table></div>
+   <div class="card"><h2>待討論清單</h2>${pending.length?`<table class="t"><tr><th>欄位</th><th>備註</th><th>提出者</th></tr>${pending.map(f=>`<tr><td>${esc(f.group)}・${esc(f.label)}</td><td>${esc(val(f.id).note||"")}</td><td>${esc(val(f.id).by||"")}</td></tr>`).join("")}</table>`:'<p class="lead">目前沒有待討論的欄位。</p>'}</div>`;
+}
+
+let subjView=null;
+function subjectsHTML(){
+  const keys=Object.keys(SUBJ); if(!subjView) subjView=SUBJ[state.me.subject]?state.me.subject:"chinese";
+  const tabs=`<div class="chips" style="margin-bottom:14px">${keys.map(k=>`<button class="chip ${k===subjView?"on":""}" style="${k===subjView?`background:${SUBJECTS[k].color}`:""}" data-sv="${k}">${SUBJECTS[k].name}</button>`).join("")}</div>`;
+  const fs=F.filter(f=>f.subj===subjView);
+  const s=SUBJECTS[subjView];
+  return `<div class="card"><h2>五科教學大綱</h2><p class="lead">每科一份教學大綱鷹架：負責的製作階段、單元與節數、教學目標、每節活動流程、人機分工規範、學生產出、評量規準與課綱對應。範例已預填，請改成本科實際可實施的版本。</p>${tabs}</div>
+   <div class="card"><div class="subj-head"><span class="badge" style="background:${s.color}">${s.short}</span><div><h2 style="margin:0">${s.name}</h2><div class="mini">負責的學生決定：${esc(contentOf(`subj.${subjView}.decision`))}</div></div></div>
+   ${fs.map(fieldHTML).join("")}</div>`;
+}
+
+function previewHTML(){
+  const P=id=>esc(contentOf(id));
+  const flag=id=>{const s=val(id)?.status;return s==="待討論"?'<span class="pill" style="background:#fff0cf;color:#a86b00">待討論</span>':(!s||s==="未確認")?'<span class="pill no-print" style="background:#eef2f7;color:#7b8aa0">未確認</span>':"";};
+  const sec=(t,id)=>`<h3>${t}${flag(id)}</h3><p>${P(id)}</p>`;
+  const lessons=LESSONS.map(l=>`<h3>階段 ${l.n}｜${l.title}（建議 ${l.periods}）${flag(`lesson${l.n}.task`)}</h3><p><b>任務：</b>${P(`lesson${l.n}.task`)}\n<b>人機分工：</b>${P(`lesson${l.n}.split`)}\n<b>成果：</b>${P(`lesson${l.n}.product`)}</p><p>${P(`lesson${l.n}.example`)}</p>`).join("");
+  const subj=Object.keys(SUBJ).map(k=>`<h3>${SUBJECTS[k].name}</h3><table class="t">${SUBJ_FIELDS.map(([f,l])=>`<tr><th style="width:26%">${l}${flag(`subj.${k}.${f}`)}</th><td style="white-space:pre-wrap">${P(`subj.${k}.${f}`)||'<span style="color:#b0b8c6">（未填）</span>'}</td></tr>`).join("")}</table>`).join("");
+  return `<div class="card no-print"><div class="row" style="margin:0"><b>送審版預覽</b><span class="spacer"></span><button class="btn ghost" onclick="copyPreview()">複製全文</button><button class="btn ghost" onclick="downloadMd()">下載 Markdown</button><button class="btn sky" onclick="window.print()">列印／存成 PDF</button></div><p class="mini">標示「待討論」或「未確認」的欄位，送件前請再確認。</p></div>
+  <div class="card" id="preview"><h1>${P("plan.title")}</h1>
+   <h2>一、計畫基本資料</h2>${sec("計畫期程","plan.period")}${sec("實施對象與作品形式","plan.target")}${sec("要解決的教育問題","plan.problem")}${sec("團隊組成與分工","plan.team")}
+   <h2>二、計畫使用之設備、軟體與網路環境</h2><p>${P("plan.equip")}</p>
+   <h2>三、計畫執行策略或研究方法</h2><p>${P("plan.method")}</p>${sec("研究問題","plan.rq")}${sec("人機分工","plan.design")}
+   <h2>四、實施主題／內容</h2><p>${P("plan.content")}</p>${sec("議題 × SDGs × SEL","theme.list")}<h3>課程流程與示範題目〈那張被轉傳的照片〉</h3><p>${esc(CASE)}</p>${lessons}
+   <h2>五、五科教學大綱與課綱對應</h2>${subj}
+   <h2>六、預期效益</h2><p>${P("out.benefit")}</p>${sec("影片評分規準","out.rubric")}${sec("成果呈現方式","out.present")}${sec("「劇繪實驗室」AI 影展","out.expo")}${sec("評量工具","out.tools")}
+   <h2>七、經費概算</h2><p>${P("out.budget")}</p><h2>八、研究倫理與個資保護</h2><p>${P("plan.ethics")}</p>
+   <h2>九、工作進度</h2><p>${P("plan.timeline")}</p></div>`;
+}
+function previewText(){return $("#preview").innerText;}
+function copyPreview(){navigator.clipboard.writeText(previewText()).then(()=>toast("已複製全文"));}
+function downloadMd(){
+  const lines=[`# ${contentOf("plan.title")}`];
+  const groups={};F.forEach(f=>{(groups[f.group]=groups[f.group]||[]).push(f);});
+  Object.entries(groups).forEach(([g,fs])=>{lines.push(`\n## ${g}`);fs.forEach(f=>lines.push(`\n### ${f.label}\n\n${contentOf(f.id)||"（未填）"}`));});
+  const b=new Blob([lines.join("\n")],{type:"text/markdown"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="劇繪AI實驗室_計畫書.md";a.click();
+}
+
+function settingsHTML(){
+  return `<div class="card"><h2>設定</h2>
+   <p class="lead">${hasRun?"這個網頁由 Google Apps Script 提供，已自動連到試算表，不需要設定。":"若您是直接開啟 HTML 檔，請貼上 GAS「網頁應用程式」網址（結尾為 /exec）。"}</p>
+   ${hasRun?"":`<div class="row"><input class="note" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(state.url)}"><button class="btn sky" onclick="saveUrl()">儲存網址</button></div>`}
+   <h3 style="margin-top:20px">本機草稿</h3><p class="lead">尚未儲存到試算表的修改會先保存在這台電腦的瀏覽器裡。</p>
+   <button class="btn ghost" onclick="if(confirmClear())clearLocal()">清除本機草稿</button></div>`;
+}
+function saveUrl(){state.url=$("#urlInput").value.trim();persist();toast("已儲存網址");}
+function confirmClear(){return window.confirm("確定清除本機草稿？已存到試算表的內容不受影響。");}
+function clearLocal(){state.values={};persist();toast("已清除");render(current);}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("input",e=>{
+  const id=e.target.dataset.f, nid=e.target.dataset.n;
+  if(id){const v=state.values[id]=Object.assign({},state.values[id]||{});v.content=e.target.value;v.dirty=true;
+    if(!v.status||v.status==="未確認"||v.status==="沿用範例"){v.status=e.target.value===FIELD[id].example?"沿用範例":"已修改";
+      const seg=document.querySelector(`[data-seg="${CSS.escape(id)}"]`);seg&&seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.s===v.status));}
+    const lim=document.querySelector(`[data-lim="${CSS.escape(id)}"]`);
+    if(lim){const n=[...e.target.value].length;lim.textContent=`${n} / ${FIELD[id].limit} 字`;lim.classList.toggle("over",n>FIELD[id].limit);}
+    persist();markDirty();}
+  if(nid){const v=state.values[nid]=Object.assign({},state.values[nid]||{});v.note=e.target.value;v.dirty=true;persist();markDirty();}
+});
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.dataset.tab) show(t.dataset.tab);
+  if(t.dataset.sv){subjView=t.dataset.sv;render("subjects");}
+  if(t.dataset.s){const id=t.parentElement.dataset.seg;const v=state.values[id]=Object.assign({},state.values[id]||{});v.status=t.dataset.s;v.dirty=true;if(v.content==null)v.content=FIELD[id].example;
+    t.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===t));persist();markDirty();}
+  if(t.dataset.reset){const id=t.dataset.reset;const v=state.values[id]=Object.assign({},state.values[id]||{});v.content=FIELD[id].example;v.status="沿用範例";v.dirty=true;persist();render(current);markDirty();}
+  if(t.dataset.hist) openHist(t.dataset.hist);
+  if(t.dataset.me){state.me.subject=t.dataset.me;persist();renderMe();subjView=SUBJ[t.dataset.me]?t.dataset.me:subjView;render(current);}
+});
+$("#tname").addEventListener("input",e=>{state.me.name=e.target.value;persist();});
+
+function renderMe(){
+  $("#subjChips").innerHTML=ALL.map(k=>`<button class="chip ${state.me.subject===k?"on":""}" style="${state.me.subject===k?`background:${SUBJECTS[k].color}`:""}" data-me="${k}">${SUBJECTS[k].name}</button>`).join("");
+  $("#tname").value=state.me.name||"";
+}
+function markDirty(){const n=Object.values(state.values).filter(v=>v.dirty).length;$("#syncState").textContent=n?`有 ${n} 欄尚未儲存`:"已同步";}
+
+$("#btnSave").addEventListener("click",async()=>{
+  if(!state.me.name){toast("請先在上方填寫姓名");$("#tname").focus();return;}
+  const items=Object.entries(state.values).filter(([,v])=>v.dirty).map(([id,v])=>({fieldId:id,section:FIELD[id]?.group||"",label:FIELD[id]?.label||"",content:v.content??FIELD[id].example,status:v.status||"未確認",note:v.note||""}));
+  if(!items.length){toast("沒有新的修改");return;}
+  $("#syncState").textContent="儲存中…";
+  try{
+    const r=await api.save({teacher:state.me.name,subject:state.me.subject,items});
+    if(r&&r.ok===false) throw new Error(r.error||"儲存失敗");
+    const at=new Date().toLocaleString("zh-TW");
+    items.forEach(it=>{const v=state.values[it.fieldId];v.dirty=false;v.by=state.me.name;v.subject=state.me.subject;v.at=at;});
+    persist();markDirty();toast(`已儲存 ${items.length} 欄到試算表`);render(current);
+  }catch(err){$("#syncState").textContent="儲存失敗，修改仍保留在本機";toast(err.message||String(err));}
+});
+$("#btnLoad").addEventListener("click",loadLatest);
+async function loadLatest(silent){
+  try{
+    $("#syncState").textContent="載入中…";
+    const r=await api.latest(); const rows=(r&&r.data)||[];
+    let skipped=0;
+    rows.forEach(row=>{
+      const cur=state.values[row.fieldId];
+      if(cur&&cur.dirty){skipped++;return;}
+      state.values[row.fieldId]={content:row.content,status:row.status,note:row.note,by:row.teacher,subject:row.subject,at:row.time,dirty:false};
+    });
+    persist();markDirty();render(current);
+    if(silent!==true) toast(`已載入 ${rows.length} 欄最新內容${skipped?`，${skipped} 欄保留您尚未儲存的修改`:""}`);
+  }catch(err){$("#syncState").textContent="尚未連線";if(silent!==true)toast(err.message||String(err));}
+}
+async function openHist(id){
+  $("#histTitle").textContent=`修改紀錄：${FIELD[id].label}`;$("#histBody").innerHTML='<p class="mini">載入中…</p>';$("#histModal").classList.add("show");
+  try{const r=await api.history(id);const rows=(r&&r.data)||[];
+    $("#histBody").innerHTML=rows.length?rows.map(x=>`<div class="hist-item"><div class="mini"><b>${esc(x.teacher)}</b>（${esc(SUBJECTS[x.subject]?.name||x.subject)}）${esc(x.time)}・${esc(x.status)}${x.note?"・備註："+esc(x.note):""}</div>${esc(x.content)}</div>`).join(""):'<p class="mini">尚無紀錄。</p>';
+  }catch(err){$("#histBody").innerHTML=`<p class="mini">無法讀取：${esc(err.message||err)}</p>`;}
+}
+function closeHist(){$("#histModal").classList.remove("show");}
+
+/* ---------- 啟動 ---------- */
+renderMe();renderTabs();show("home");markDirty();
+if(hasRun||state.url) loadLatest(true);
+</script>
+</body>
+</html>
